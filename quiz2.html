@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOEFL Vocabulary Quiz 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f0a;
+    --surface: #13160f;
+    --card: #1a1e14;
+    --border: #2a3020;
+    --accent: #7abf4e;
+    --accent2: #f0a830;
+    --accent3: #4eaabf;
+    --text: #e8f0e0;
+    --muted: #6b7a5a;
+    --success: #4ade80;
+    --error: #f87171;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 25% 25%, rgba(122,191,78,0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 75% 75%, rgba(240,168,48,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    position: relative;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .header-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    opacity: 0.8;
+  }
+
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 80px);
+    letter-spacing: 0.05em;
+    line-height: 0.9;
+    background: linear-gradient(135deg, var(--text) 0%, var(--accent) 60%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 16px;
+    font-weight: 300;
+  }
+
+  .mode-tabs {
+    display: flex;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 6px;
+    margin-bottom: 36px;
+  }
+
+  .mode-tab {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .mode-tab .tab-icon { font-size: 20px; }
+  .mode-tab .tab-label { font-size: 12px; }
+
+  .mode-tab.active {
+    background: var(--accent);
+    color: #0d0f0a;
+    box-shadow: 0 4px 20px rgba(122,191,78,0.35);
+    font-weight: 700;
+  }
+
+  .progress-wrap { margin-bottom: 28px; }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .score-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .score-badge {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .score-badge .val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .score-badge .lbl {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .score-badge.correct .val { color: var(--success); }
+  .score-badge.wrong .val { color: var(--error); }
+  .score-badge.remain .val { color: var(--accent); }
+
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    animation: slideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .quiz-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-type-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    background: rgba(122,191,78,0.1);
+    border: 1px solid rgba(122,191,78,0.25);
+    border-radius: 6px;
+    padding: 4px 10px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .question-word {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .question-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-style: italic;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .option-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(122,191,78,0.08);
+    transform: translateY(-1px);
+  }
+
+  .option-btn .opt-letter {
+    min-width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .option-btn.correct { border-color: var(--success); background: rgba(74,222,128,0.1); }
+  .option-btn.correct .opt-letter { background: var(--success); color: #000; }
+  .option-btn.wrong { border-color: var(--error); background: rgba(248,113,113,0.1); }
+  .option-btn.wrong .opt-letter { background: var(--error); color: #fff; }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback {
+    margin-top: 18px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    display: none;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .feedback.show { display: flex; }
+  .feedback.correct-fb { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.25); color: var(--success); }
+  .feedback.wrong-fb { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.25); color: var(--error); }
+
+  .matching-instruction {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    padding: 12px 16px;
+    background: rgba(122,191,78,0.05);
+    border-radius: 10px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .matching-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .matching-col-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .match-item {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    word-break: break-all;
+  }
+
+  .match-item:hover:not(.matched):not(.wrong-match) {
+    border-color: var(--accent);
+    background: rgba(122,191,78,0.08);
+  }
+
+  .match-item.selected {
+    border-color: var(--accent2);
+    background: rgba(240,168,48,0.1);
+    box-shadow: 0 0 0 2px rgba(240,168,48,0.2);
+  }
+
+  .match-item.matched {
+    border-color: var(--success);
+    background: rgba(74,222,128,0.08);
+    color: var(--success);
+    cursor: default;
+  }
+
+  .match-item.wrong-match {
+    border-color: var(--error);
+    background: rgba(248,113,113,0.1);
+    animation: shake 0.35s ease;
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .match-synonym {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+  }
+
+  .btn-next {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    border: none;
+    border-radius: 12px;
+    color: #0d0f0a;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.2s ease;
+    display: none;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-next:hover { opacity: 0.85; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(122,191,78,0.3); }
+  .btn-next.show { display: block; animation: fadeUp 0.3s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-screen {
+    text-align: center;
+    padding: 48px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    display: none;
+  }
+
+  .result-screen.show { display: block; animation: slideIn 0.4s ease; }
+  .result-emoji { font-size: 64px; margin-bottom: 20px; }
+
+  .result-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .result-score {
+    font-size: 18px;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  .result-score span { color: var(--text); font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+
+  .btn-retry {
+    padding: 14px 40px;
+    background: transparent;
+    border: 1.5px solid var(--accent);
+    border-radius: 12px;
+    color: var(--accent);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 0 8px;
+    transition: all 0.2s ease;
+  }
+
+  .btn-retry:hover { background: var(--accent); color: #0d0f0a; }
+
+  .btn-switch {
+    padding: 14px 40px;
+    background: var(--accent2);
+    border: none;
+    border-radius: 12px;
+    color: #0d0f0a;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 0 8px;
+    transition: all 0.2s ease;
+  }
+
+  .btn-switch:hover { opacity: 0.85; }
+
+  @media (max-width: 540px) {
+    .options { grid-template-columns: 1fr; }
+    .matching-grid { grid-template-columns: 1fr; }
+    .quiz-card { padding: 24px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-label">TOEFL · Day 1–3 나머지 단어</div>
+    <h1>VOCAB<br>QUIZ 2</h1>
+    <p class="header-sub">동성로YBM 토플 · 총 26개 단어 복습</p>
+  </div>
+
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tab-meaning">
+      <span class="tab-icon">🇰🇷</span>
+      <span class="tab-label">TYPE 1 · 뜻 맞추기</span>
+    </button>
+    <button class="mode-tab" id="tab-matching">
+      <span class="tab-icon">🔗</span>
+      <span class="tab-label">TYPE 2 · 동의어 매칭</span>
+    </button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="progress-text">1 / 26</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="score-row">
+    <div class="score-badge correct"><div class="val" id="score-correct">0</div><div class="lbl">정답</div></div>
+    <div class="score-badge wrong"><div class="val" id="score-wrong">0</div><div class="lbl">오답</div></div>
+    <div class="score-badge remain"><div class="val" id="score-remain">26</div><div class="lbl">남음</div></div>
+  </div>
+
+  <div id="quiz-area"></div>
+  <div class="result-screen" id="result-screen"></div>
+</div>
+
+<script>
+// Words NOT used in Quiz 1 (which used: exploit, account for, particular, prominent, replenish,
+// indigenous, annihilate, conversely, investigate, assure, postulate, magnify, conclusive,
+// deliberate, substantiate, pervasive, invoke, extant, sedentary, eliminate, dominant,
+// superficially, malleable, encroachment)
+const ALL_WORDS = [
+  // DAY 1 remainders
+  { word: "pinpoint", synonyms: ["locate", "identify", "precisely determine"], meaning: "위치를 찾아내다 / 정확한" },
+
+  // DAY 2 remainders
+  { word: "entire", synonyms: ["whole", "total", "complete"], meaning: "전체의" },
+  { word: "compensate for", synonyms: ["make up for", "atone for", "make amends for"], meaning: "보상하다 / 상쇄하다" },
+  { word: "afford", synonyms: ["give", "offer", "provide", "grant"], meaning: "주다 / 여유가 있다" },
+  { word: "unsophisticated", synonyms: ["simple", "uncomplicated", "not complex"], meaning: "단순한" },
+  { word: "justified", synonyms: ["right", "legitimate", "just", "reasonable"], meaning: "정당한" },
+  { word: "depend on", synonyms: ["rely on", "count on"], meaning: "의지하다" },
+  { word: "successively", synonyms: ["one after another", "sequentially"], meaning: "잇따라서" },
+
+  // DAY 3 remainders
+  { word: "strenuous", synonyms: ["intense", "arduous", "laborious"], meaning: "힘든" },
+  { word: "sleek", synonyms: ["smooth", "silky"], meaning: "매끄러운" },
+  { word: "impressive", synonyms: ["striking", "remarkable"], meaning: "인상적인" },
+  { word: "conjunction", synonyms: ["combination", "union"], meaning: "결합" },
+  { word: "astoundingly", synonyms: ["incredibly", "surprisingly", "astonishingly"], meaning: "몹시 놀랍게도" },
+  { word: "aftermath", synonyms: ["result", "outcome", "consequence", "aftereffect"], meaning: "결과 / 여파" },
+  { word: "promptly", synonyms: ["quickly", "instantly", "straightaway"], meaning: "신속하게" },
+  { word: "subdue", synonyms: ["defeat", "conquer", "vanquish"], meaning: "정복하다" },
+  { word: "perfect", synonyms: ["refine", "improve", "develop"], meaning: "개선하다" },
+  { word: "genuine", synonyms: ["true", "real", "authentic"], meaning: "진짜의" },
+  { word: "unrivaled", synonyms: ["unequaled", "unparalleled", "matchless", "peerless"], meaning: "비할 데 없는" },
+
+  // DAY 4 remainders
+  { word: "paradox", synonyms: ["contradiction", "absurdity"], meaning: "모순된 말" },
+  { word: "neglect", synonyms: ["ignore", "disregard"], meaning: "무시하다 / 잊다" },
+  { word: "recall", synonyms: ["remember", "recollect"], meaning: "상기하다" },
+  { word: "ascend", synonyms: ["rise", "climb", "mount", "go up"], meaning: "올라가다" },
+  { word: "contour", synonyms: ["outline"], meaning: "윤곽" },
+  { word: "inhabit", synonyms: ["live in", "occupy", "dwell in"], meaning: "거주하다" },
+  { word: "irrevocably", synonyms: ["permanently", "irreversibly", "irretrievably"], meaning: "돌이킬 수 없게" },
+  { word: "stunted", synonyms: ["underdeveloped", "hindered", "hampered"], meaning: "성장을 멈춘" },
+  { word: "mean", synonyms: ["signify", "express", "indicate"], meaning: "의미하다 / 평균" },
+  { word: "exclude", synonyms: ["keep out", "leave out"], meaning: "배제하다" },
+  { word: "mature", synonyms: ["get older", "grow up", "age"], meaning: "성숙해지다" },
+  { word: "pillar", synonyms: ["column", "post"], meaning: "기둥" },
+  { word: "no wonder", synonyms: ["unsurprisingly"], meaning: "놀랄 일이 아닌" },
+];
+
+let currentMode = 'meaning';
+let shuffledWords = [];
+let currentIndex = 0;
+let correctCount = 0;
+let wrongCount = 0;
+
+let matchWords = [];
+let matchSynonyms = [];
+let matchedPairs = new Set();
+let selectedWord = null;
+let selectedSyn = null;
+let matchCorrect = 0;
+let matchWrong = 0;
+let matchTotal = 0;
+
+const TOTAL = ALL_WORDS.length;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function switchMode(mode) {
+  currentMode = mode;
+  document.getElementById('tab-meaning').classList.toggle('active', mode === 'meaning');
+  document.getElementById('tab-matching').classList.toggle('active', mode === 'matching');
+  document.getElementById('result-screen').classList.remove('show');
+  document.getElementById('quiz-area').style.display = 'block';
+  mode === 'meaning' ? initMeaning() : initMatching();
+}
+
+function initMeaning() {
+  shuffledWords = shuffle(ALL_WORDS);
+  currentIndex = 0; correctCount = 0; wrongCount = 0;
+  updateScores(TOTAL);
+  renderMeaningQuestion();
+}
+
+function renderMeaningQuestion() {
+  if (currentIndex >= shuffledWords.length) { showResult('meaning'); return; }
+  const item = shuffledWords[currentIndex];
+  updateProgress(currentIndex + 1, shuffledWords.length);
+  const others = ALL_WORDS.filter(w => w.word !== item.word);
+  const wrongs = shuffle(others).slice(0, 3).map(w => w.meaning);
+  const options = shuffle([item.meaning, ...wrongs]);
+  const letters = ['A', 'B', 'C', 'D'];
+
+  document.getElementById('quiz-area').innerHTML = `
+    <div class="quiz-card">
+      <div class="question-type-badge">TYPE 1 · 한글 뜻 맞추기</div>
+      <div class="question-word">${item.word}</div>
+      <div class="question-hint">이 단어의 한글 뜻은?</div>
+      <div class="options" id="options-container">
+        ${options.map((opt, i) => `
+          <button class="option-btn" data-opt="${encodeURIComponent(opt)}" data-correct="${encodeURIComponent(item.meaning)}">
+            <span class="opt-letter">${letters[i]}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <button class="btn-next" id="btn-next">다음 단어 →</button>
+  `;
+
+  document.querySelectorAll('.option-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const selected = decodeURIComponent(btn.dataset.opt);
+      const correct = decodeURIComponent(btn.dataset.correct);
+      checkMeaning(btn, selected, correct);
+    });
+  });
+
+  document.getElementById('btn-next').addEventListener('click', nextMeaning);
+}
+
+function checkMeaning(btn, selected, correct) {
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+  const fb = document.getElementById('feedback');
+  if (selected === correct) {
+    btn.classList.add('correct');
+    fb.className = 'feedback show correct-fb';
+    fb.innerHTML = '<span>✓</span> 정답입니다!';
+    correctCount++;
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback show wrong-fb';
+    fb.innerHTML = `<span>✗</span> 오답. 정답: <strong>${correct}</strong>`;
+    wrongCount++;
+    document.querySelectorAll('.option-btn').forEach(b => {
+      if (b.querySelector('span:last-child').textContent === correct) b.classList.add('correct');
+    });
+  }
+  updateScores(TOTAL);
+  document.getElementById('btn-next').classList.add('show');
+}
+
+function nextMeaning() { currentIndex++; renderMeaningQuestion(); }
+
+function initMatching() {
+  const pool = shuffle(ALL_WORDS).slice(0, 8);
+  matchWords = shuffle(pool.map(w => w.word));
+  matchSynonyms = shuffle(pool.map(w => w.synonyms[0]));
+  matchedPairs = new Set();
+  selectedWord = null; selectedSyn = null;
+  matchCorrect = 0; matchWrong = 0; matchTotal = pool.length;
+  window._matchMap = {};
+  pool.forEach(w => { window._matchMap[w.word] = w.synonyms[0]; });
+  updateProgress(0, matchTotal);
+  updateScores(matchTotal);
+  renderMatching();
+}
+
+function renderMatching() {
+  document.getElementById('quiz-area').innerHTML = `
+    <div class="quiz-card">
+      <div class="question-type-badge">TYPE 2 · 동의어 매칭</div>
+      <div class="question-word" style="font-size:22px;margin-bottom:6px;">단어와 동의어를 연결하세요</div>
+      <div class="matching-instruction">왼쪽 단어를 클릭한 후 오른쪽 동의어를 클릭하세요.</div>
+      <div class="matching-grid">
+        <div>
+          <div class="matching-col-title">📚 단어</div>
+          ${matchWords.map(w => `<div class="match-item" id="word-${w.replace(/ /g,'_')}" data-word="${encodeURIComponent(w)}">${w}</div>`).join('')}
+        </div>
+        <div>
+          <div class="matching-col-title">🔤 동의어</div>
+          ${matchSynonyms.map(s => `<div class="match-item match-synonym" id="syn-${s.replace(/ /g,'_')}" data-syn="${encodeURIComponent(s)}">${s}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll('.match-item[data-word]').forEach(el => {
+    el.addEventListener('click', () => selectWord(decodeURIComponent(el.dataset.word)));
+  });
+  document.querySelectorAll('.match-item[data-syn]').forEach(el => {
+    el.addEventListener('click', () => selectSyn(decodeURIComponent(el.dataset.syn)));
+  });
+}
+
+function selectWord(word) {
+  const el = document.getElementById('word-' + word.replace(/ /g,'_'));
+  if (el.classList.contains('matched')) return;
+  if (selectedWord) {
+    const prev = document.getElementById('word-' + selectedWord.replace(/ /g,'_'));
+    if (prev) prev.classList.remove('selected');
+  }
+  selectedWord = word;
+  el.classList.add('selected');
+  if (selectedSyn) tryMatch();
+}
+
+function selectSyn(syn) {
+  const el = document.getElementById('syn-' + syn.replace(/ /g,'_'));
+  if (el.classList.contains('matched')) return;
+  if (selectedSyn) {
+    const prev = document.getElementById('syn-' + selectedSyn.replace(/ /g,'_'));
+    if (prev) prev.classList.remove('selected');
+  }
+  selectedSyn = syn;
+  el.classList.add('selected');
+  if (selectedWord) tryMatch();
+}
+
+function tryMatch() {
+  const wordEl = document.getElementById('word-' + selectedWord.replace(/ /g,'_'));
+  const synEl = document.getElementById('syn-' + selectedSyn.replace(/ /g,'_'));
+  const correct = window._matchMap[selectedWord];
+
+  if (selectedSyn === correct) {
+    wordEl.classList.remove('selected'); wordEl.classList.add('matched');
+    synEl.classList.remove('selected'); synEl.classList.add('matched');
+    matchedPairs.add(selectedWord);
+    matchCorrect++;
+    updateProgress(matchCorrect, matchTotal);
+    updateScores(matchTotal);
+  } else {
+    wordEl.classList.remove('selected'); wordEl.classList.add('wrong-match');
+    synEl.classList.remove('selected'); synEl.classList.add('wrong-match');
+    matchWrong++;
+    updateScores(matchTotal);
+    setTimeout(() => {
+      wordEl.classList.remove('wrong-match');
+      synEl.classList.remove('wrong-match');
+    }, 600);
+  }
+
+  selectedWord = null; selectedSyn = null;
+  if (matchedPairs.size === matchTotal) setTimeout(() => showResult('matching'), 600);
+}
+
+function updateProgress(current, total) {
+  const pct = Math.round((current / total) * 100);
+  document.getElementById('progress-text').textContent = `${current} / ${total}`;
+  document.getElementById('progress-pct').textContent = `${pct}%`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function updateScores(total) {
+  const c = currentMode === 'meaning' ? correctCount : matchCorrect;
+  const w = currentMode === 'meaning' ? wrongCount : matchWrong;
+  document.getElementById('score-correct').textContent = c;
+  document.getElementById('score-wrong').textContent = w;
+  document.getElementById('score-remain').textContent = Math.max(0, total - c - w);
+}
+
+function showResult(mode) {
+  document.getElementById('quiz-area').style.display = 'none';
+  const c = mode === 'meaning' ? correctCount : matchCorrect;
+  const total = mode === 'meaning' ? shuffledWords.length : matchTotal;
+  const pct = Math.round((c / total) * 100);
+  const emoji = pct >= 90 ? '🏆' : pct >= 70 ? '🎯' : pct >= 50 ? '💪' : '📖';
+  const msg = pct >= 90 ? '완벽해요!' : pct >= 70 ? '잘했어요!' : pct >= 50 ? '조금 더 해봐요!' : '다시 복습해봐요!';
+  const other = mode === 'meaning' ? 'matching' : 'meaning';
+  const otherLabel = mode === 'meaning' ? 'TYPE 2 · 동의어 매칭' : 'TYPE 1 · 뜻 맞추기';
+
+  document.getElementById('result-screen').className = 'result-screen show';
+  const rs = document.getElementById('result-screen');
+  rs.innerHTML = `
+    <div class="result-emoji">${emoji}</div>
+    <div class="result-title">${msg}</div>
+    <div class="result-score">맞은 개수: <span>${c} / ${total}</span> (${pct}%)</div>
+    <button class="btn-retry" id="btn-retry">🔄 다시 풀기</button>
+    <button class="btn-switch" id="btn-switch">${otherLabel} 도전 →</button>
+  `;
+  rs.querySelector('#btn-retry').addEventListener('click', () => switchMode(mode));
+  rs.querySelector('#btn-switch').addEventListener('click', () => switchMode(other));
+  updateProgress(c, total);
+}
+
+document.getElementById('tab-meaning').addEventListener('click', () => switchMode('meaning'));
+document.getElementById('tab-matching').addEventListener('click', () => switchMode('matching'));
+initMeaning();
+</script>
+</body>
+</html>
